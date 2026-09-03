@@ -3,6 +3,6 @@ zmodload -F zsh/parameter p:functions
 
 functions[autocomplete:${1}:old]="$(
     unfunction $1 2> /dev/null
-    builtin autoload +X -Uz $1
+    builtin autoload -Uz +X $1
     print -r -- "$functions[$1]"
 )"

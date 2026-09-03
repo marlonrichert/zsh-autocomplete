@@ -12,9 +12,8 @@ builtin autoload -RUz \
 
 typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=yes
 
-${0}:precmd() {
-  if [[ -z $functions[zasync] || $functions[zasync] == builtin\ autoload* ]] &&
-      ! builtin autoload -Uz +X zasync 2> /dev/null; then
+function ${0}:precmd() {
+  if ! builtin autoload -RUz zasync 2>/dev/null; then
     local -P zasync_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zasync"
     if [[ ! -d $zasync_dir/.git ]]; then
       command git clone --depth 1 -- \
@@ -22,7 +21,8 @@ ${0}:precmd() {
     elif [[ ~autocomplete/zsh-autocomplete.plugin.zsh -nt $zasync_dir/.git/FETCH_HEAD ]]; then
       command git -C "$zasync_dir" pull --ff-only
     fi
-    builtin autoload -Uz $zasync_dir/zasync
+
+    builtin autoload -RUz $zasync_dir/zasync
   fi
 
   [[ -v ZSH_AUTOSUGGEST_IGNORE_WIDGETS ]] &&

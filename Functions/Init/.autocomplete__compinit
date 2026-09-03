@@ -11,7 +11,7 @@ compdef() {
 [[ -v functions[_bash_complete] ]] ||
     _bash_complete compgen complete () {
       unfunction _bash_complete compgen complete
-      builtin autoload +X -Uz bashcompinit
+      builtin autoload -Uz +X bashcompinit
       bashcompinit
       bashcompinit() { : }
       ${(%):-%N} "$@"
@@ -43,7 +43,7 @@ ${0}:precmd() {
     unfunction compdef compinit 2> /dev/null
     bindkey() { : }
     {
-      builtin autoload +X -Uz compinit
+      builtin autoload -Uz +X compinit
       local -a compargs=()
       zstyle -a ':autocomplete::compinit' arguments compargs
       compinit -d "$_comp_dumpfile" "$compargs[@]"
