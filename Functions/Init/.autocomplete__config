@@ -10,6 +10,9 @@ autocomplete:config:cache-path() {
   typeset -ga reply=( "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compcache" )
 }
 
+# NOTE(#736): `_complete:-fuzzy` runs before `_correct` and is slow per
+# candidate, so on large candidate sets, such as a `$PATH` that includes
+# Windows' System32 under WSL, it alone can exceed the `timeout` zstyle.
 builtin zstyle ':completion:*' completer \
     _expand _complete _complete:-fuzzy _prefix _correct _ignored
 
