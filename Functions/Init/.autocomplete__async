@@ -1,4 +1,11 @@
 #!/bin/zsh
+# Real-time completion runs in three stages, chained through `zasync` callbacks:
+# 1. `.autocomplete:async:wait-worker` waits for the `delay` zstyle, so that
+#    each keystroke doesn't start a completion.
+# 2. `.autocomplete:async:start:inner` runs the completion in a `zpty` and
+#    stops it after the `timeout` zstyle. Only this stage can time out.
+# 3. `.autocomplete:async:complete:callback` lists the result with
+#    `zle ._list_choices`.
 zmodload -F zsh/datetime p:EPOCHREALTIME
 zmodload -F zsh/zpty b:zpty
 zmodload -F zsh/parameter p:funcstack p:functions p:parameters
