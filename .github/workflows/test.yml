@@ -23,3 +23,14 @@ jobs:
       - run: sudo apt install zsh
       - run: ./run-tests.zsh
         shell: zsh {0}
+  zasync-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Check that the pinned zasync commit is zasync's main
+        run: |
+          pinned=$( sed -n 's/.*zasync_commit=\([0-9a-f]*\).*/\1/p' Functions/Init/.autocomplete__async )
+          main=$( git ls-remote https://github.com/marlonrichert/zasync.git refs/heads/main | cut -f1 )
+          echo "pinned: $pinned"
+          echo "main:   $main"
+          [[ -n $pinned && $pinned == "$main" ]]

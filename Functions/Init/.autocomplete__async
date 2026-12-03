@@ -13,13 +13,21 @@ builtin autoload -RUz \
 typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=yes
 
 function ${0}:precmd() {
-  if ! builtin autoload -RUz zasync 2>/dev/null; then
+  # Don't test with `autoload -R`: Its failure aborts this function.
+  local -Pa zasync_files=( $^fpath/zasync(N) )
+  if (( $#zasync_files )); then
+    builtin autoload -RUz zasync
+  else
     local -P zasync_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zasync"
-    if [[ ! -d $zasync_dir/.git ]]; then
-      command git clone --depth 1 -- \
-          https://github.com/marlonrichert/zasync.git "$zasync_dir"
-    elif [[ ~autocomplete/zsh-autocomplete.plugin.zsh -nt $zasync_dir/.git/FETCH_HEAD ]]; then
-      command git -C "$zasync_dir" pull --ff-only
+    # The zasync commit this version of zsh-autocomplete is compatible with.
+    local -P zasync_commit=3e75fe4df91dade79fd7aa41865a530716d0310a
+    # A detached HEAD contains just the commit hash.
+    if ! [[ -r $zasync_dir/.git/HEAD && $(<$zasync_dir/.git/HEAD) == $zasync_commit ]]; then
+      [[ -d $zasync_dir/.git ]] ||
+          command git init -q "$zasync_dir"
+      command git -C "$zasync_dir" fetch -q --depth 1 -- \
+          https://github.com/marlonrichert/zasync.git $zasync_commit &&
+          command git -C "$zasync_dir" checkout -q --detach $zasync_commit
     fi
 
     builtin autoload -RUz $zasync_dir/zasync
@@ -29,7 +37,7 @@ function ${0}:precmd() {
       ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(
           history-incremental-search-backward
           recent-paths
-          .zasync.fd-callback
+          .zasync._fd-callback
           .autocomplete:async:complete:callback
       )
 
@@ -88,7 +96,7 @@ function ${0}:precmd() {
   fi
   .autocomplete__async-save-state
 
-  .autocomplete__zle-flags ||
+  (( YANK_ACTIVE )) &&
       return 0
 
   (( KEYS_QUEUED_COUNT || PENDING )) &&
@@ -98,7 +106,7 @@ function ${0}:precmd() {
       unset POSTDISPLAY
 
   # Don't get activated by asynchronous widgets.
-  [[ $LASTWIDGET == (autosuggest-suggest|.autocomplete:async:*:callback|.zasync.fd-callback) ]] &&
+  [[ $LASTWIDGET == (autosuggest-suggest|.autocomplete:async:*:callback|.zasync._fd-callback) ]] &&
       return 0
 
   {
