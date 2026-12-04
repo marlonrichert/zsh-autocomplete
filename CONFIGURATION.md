@@ -27,6 +27,18 @@ zstyle ':completion:*:' group-order \
 ```
 These will then be listed in the order you specify them, followed by all other completions.
 
+### List directories on an empty command line
+On an empty command line, Autocomplete lists command names. If you have `AUTO_CD` set, you can make it list directories instead. Add this after the line that sources Autocomplete:
+```zsh
+zstyle -e ':completion:*:-command-:*' tag-order '
+    if [[ -z $PREFIX$SUFFIX ]]; then
+      reply=( "suffix-aliases (|*-)directories executables (|*-)files" - )
+    else
+      autocomplete:config:tag-order:-command-
+    fi'
+```
+This isn't the default, because a command takes precedence over a directory with the same name.
+
 ## Excluding completions
 There are two ways available to prevent certain completions from being shown.
 
