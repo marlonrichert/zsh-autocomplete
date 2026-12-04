@@ -372,6 +372,7 @@ function ${0}:precmd() {
   # If a widget can't be called, zle always returns true.
   # Thus, we return false on purpose, so we can check if our widget got called.
   local +h PS4=zle:$_autocomplete__ps4
+  typeset -gi _autocomplete__interrupted=0
   if ! builtin zle ._list_choices -w "$list_lines" 2>>| $_autocomplete__log; then
 
     typeset -g region_highlight=( "$_autocomplete__region_highlight[@]" )
@@ -390,6 +391,13 @@ function ${0}:precmd() {
     builtin zle -R$clear
   fi
   .autocomplete__async-reset-state
+
+  # ZLE drops a ^C that arrives while this callback runs, so act on it here.
+  if (( _autocomplete__interrupted )); then
+    BUFFER=
+    builtin zle reset-prompt
+  fi
+  unset _autocomplete__interrupted
 
   return 0
 }
