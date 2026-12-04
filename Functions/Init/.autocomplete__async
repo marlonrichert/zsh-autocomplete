@@ -227,7 +227,7 @@ function ${0}:precmd() {
 
     local -P hooks=( chpwd periodic precmd preexec zshaddhistory zshexit )
     builtin unset ${^hooks}_functions &> /dev/null
-    $hooks[@] () { : }
+    builtin unfunction $hooks[@] 2> /dev/null
 
     local -P hook=
     for hook in \
