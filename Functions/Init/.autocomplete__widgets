@@ -15,6 +15,7 @@ ${0}:z() {
 
 ${0}:z   up-line-or-search{,}
 ${0}:z down-line-or-select{,}
+${0}:z down-line-or-search down-line-or-select
 ${0}:z history-search{-backward,}
 
 ${0}:precmd() {
