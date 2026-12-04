@@ -135,7 +135,10 @@ _autocomplete__history_lines() {
   fi
 
   local -Pa suf=( -S '' )
-  if [[ $WIDGETSTYLE == *-select* && $#matches[@] > 1 ]] &&
+  # WORKAROUND: In vicmd, zle moves the cursor from the end of the line onto
+  # the suffix, but $SUFFIX_START still counts back from the cursor. Removing
+  # the suffix would then delete the line's last char instead.
+  if [[ $WIDGETSTYLE == *-select* && $#matches[@] > 1 && $KEYMAP != vicmd ]] &&
       zstyle -T ":autocomplete:${curcontext}:history-lines" add-semicolon; then
     suf=( -S ';' -R _autocomplete__history_lines_suffix )
   fi
