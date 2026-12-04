@@ -109,6 +109,7 @@ EOF
     unsetopt localtraps
     trap - INT QUIT
     TRAPINT TRAPQUIT () {  # ^C ^/
+      typeset -gi _autocomplete__interrupted=1
       zle -M "$( printf $'%s (%s)\n' "${(@)functrace:^^funcfiletrace}" )"
       zle -R
       return $1
