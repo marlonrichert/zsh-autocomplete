@@ -522,7 +522,7 @@ function ${0}:precmd() {
 }
 
 .autocomplete:async:compadd() {
-  setopt localoptions multibyte
+  setopt localoptions extendedglob multibyte
 
   local -A _opts_=()
   local -a _xopts_=() _displ_=() _matches_=()
@@ -609,9 +609,10 @@ function ${0}:precmd() {
     local ansi_start=${(M)formatted##($'\C-[['[;[:digit:]]#m)#}
     local ansi_end=${(M)formatted%%($'\C-[['[;[:digit:]]#m)#}
     local text=${${formatted#$ansi_start}%$ansi_end}
+    local trimmed_text="${(mr:COLUMNS-1:)text%%[[:space:]]#}"
     _xopts_=(
       "$_xopts_[1]"
-      "${(mr:COLUMNS-1:)text%%[[:space:]]#}"
+      "${trimmed_text//\%/%%}"
     )
   fi
 
@@ -621,8 +622,12 @@ function ${0}:precmd() {
   )"
 
   if (( $#_xopts_ )); then
-    # Replace original text with trimmed text.
-    _xopts_[2]="${original/$text/$_xopts_[-1]}"
+    # Replace original text with trimmed text, and pre-expand prompt color
+    # escapes (%F/%K/%f/%k) into %{ANSI%} so printfmt() does not call
+    # putshout() on a NULL shout inside subsequent $(...) calls.
+    local styled="${formatted/$text/$trimmed_text}"
+    styled="${styled//\%/%%}"
+    _xopts_[2]="${styled//(#m)$'\C-['\[[;[:digit:]]#m/%{${MATCH}%\}}"
   fi
 
   # Everything fits.
